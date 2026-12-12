@@ -210,3 +210,63 @@ FROM     #user_funnel
 WHERE    max_stage_reached = 5
 GROUP BY traffic_source
 ORDER BY total_buyers DESC;
+
+--- Revenue, AOV, and Revenue per vistor (RPV) by traffic_source.
+WITH     latest_date
+AS       (SELECT max(event_date) AS max_dt
+          FROM   dbo.user_events_staging),
+         user_purchase_revenue
+AS       (SELECT   u.user_id,
+                   count(*) AS total_orders,
+                   sum(COALESCE (u.amount, 0)) AS user_revenue
+          FROM     dbo.user_events_staging AS u
+                   CROSS JOIN latest_date AS d
+          WHERE    u.event_date >= dateadd(day, -30, d.max_dt)
+                   AND u.event_type = 'purchase'
+          GROUP BY u.user_id)
+SELECT   f.traffic_source,
+         count(DISTINCT CASE WHEN f.max_stage_reached >= 1 THEN f.user_id END) AS stage_1_views,
+         count(DISTINCT CASE WHEN f.max_stage_reached = 5 THEN f.user_id END) AS stage_5_buyers,
+         COALESCE (sum(CASE WHEN f.max_stage_reached = 5 THEN r.total_orders END), 0) AS total_orders,
+         CAST (COALESCE (sum(CASE WHEN f.max_stage_reached = 5 THEN r.user_revenue END), 0) AS DECIMAL (12, 2)) AS total_revenue,
+         CAST (COALESCE (sum(CASE WHEN f.max_stage_reached = 5 THEN r.user_revenue END), 0) / NULLIF (sum(CASE WHEN f.max_stage_reached = 5 THEN r.total_orders END), 0) AS DECIMAL (10, 2)) AS avg_order_value,
+         CAST (COALESCE (sum(CASE WHEN f.max_stage_reached = 5 THEN r.user_revenue END), 0) / NULLIF (count(DISTINCT CASE WHEN f.max_stage_reached = 5 THEN f.user_id END), 0) AS DECIMAL (10, 2)) AS revenue_per_buyer,
+         CAST (COALESCE (sum(CASE WHEN f.max_stage_reached = 5 THEN r.user_revenue END), 0) / NULLIF (count(DISTINCT CASE WHEN f.max_stage_reached >= 1 THEN r.user_id END), 0) AS DECIMAL (10, 2)) AS revenue_per_visitor
+FROM     #user_funnel AS f
+         LEFT OUTER JOIN
+         user_purchase_revenue AS r
+         ON f.user_id = r.USER_ID
+GROUP BY f.traffic_source
+ORDER BY total_revenue DESC;
+
+--- Potential Revenue Funnel & Drop-off Value (Where money leaks).
+WITH     latest_date
+AS       (SELECT max(event_date) AS max_dt
+          FROM   dbo.user_events_staging),
+         product_prices
+AS       (SELECT   product_id,
+                   avg(amount) AS est_unit_price
+          FROM     dbo.user_events_staging
+          WHERE    event_type = 'purchase'
+                   AND amount IS NOT NULL
+                   AND product_id IS NOT NULL
+          GROUP BY product_id),
+         recent_valued_events
+AS       (SELECT u.user_id,
+                 u.event_type,
+                 u.product_id,
+                 COALESCE (u.amount, p.est_unit_price, 0) AS event_value
+          FROM   dbo.user_events_staging AS u
+                 CROSS JOIN latest_date AS d
+                 LEFT OUTER JOIN
+                 product_prices AS P
+                 ON u.product_id = p.product_id
+          WHERE  u.event_date >= dateadd(day, -30, d.max_dt))
+SELECT   event_type,
+         count(DISTINCT user_id) AS unique_users,
+         count(*) AS total_events,
+         CAST (sum(event_value) AS DECIMAL (12, 2)) AS stage_gross_value
+FROM     recent_valued_events
+WHERE    event_type IN ('page_view', 'add_to_cart', 'checkout_start', 'payment_info', 'purchase')
+GROUP BY event_type
+ORDER BY CASE event_type WHEN 'page_view' THEN 1 WHEN 'add_to_cart' THEN 2 WHEN 'checkout_start' THEN 3 WHEN 'payment_info' THEN 4 WHEN 'purchase' THEN 5 END;
