@@ -271,7 +271,7 @@ WHERE    event_type IN ('page_view', 'add_to_cart', 'checkout_start', 'payment_i
 GROUP BY event_type
 ORDER BY CASE event_type WHEN 'page_view' THEN 1 WHEN 'add_to_cart' THEN 2 WHEN 'checkout_start' THEN 3 WHEN 'payment_info' THEN 4 WHEN 'purchase' THEN 5 END;
 
---- Abadoned Cart & Checkout Revenue
+--- Abandoned Cart & Checkout Revenue
 WITH     latest_date
 AS       (SELECT   max(event_date) AS max_dt
           FROM     dbo.user_events_staging
