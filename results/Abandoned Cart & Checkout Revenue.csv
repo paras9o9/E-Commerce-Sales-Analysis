@@ -1,0 +1,13 @@
+traffic_source,drop_off_stage,abandoned_users,potential_revenue_lost,avg_abandoned_cart_value
+organic,Abandoned at Cart,161,102484.14,636.55
+email,Abandoned at Cart,86,55053.41,640.16
+paid_ads,Abandoned at Cart,81,51853.82,640.17
+organic,Abandoned at Checkout,81,51785.73,639.33
+social,Abandoned at Cart,53,34046.89,642.39
+paid_ads,Abandoned at Checkout,41,26208.27,639.23
+email,Abandoned at Checkout,34,21752.64,639.78
+organic,Abandoned at Payment,34,21730.23,639.12
+social,Abandoned at Checkout,27,17330.03,641.85
+paid_ads,Abandoned at Payment,10,6431.35,643.13
+email,Abandoned at Payment,9,5769.95,641.11
+social,Abandoned at Payment,7,4433.80,633.40

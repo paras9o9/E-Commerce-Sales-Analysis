@@ -1,0 +1,2 @@
+avg_mins_view_to_cart,avg_mins_cart_to_checkout,avg_mins_checkout_to_payment,avg_mins_payment_to_purchase,avg_mins_total_view_to_purchase,median_mins_view_to_cart,median_mins_cart_to_checkout,median_mins_checkout_to_payment,median_mins_payment_to_purchase,median_mins_total_view_to_purchase
+11.12,5.42,5.00,3.05,24.55,11.00,5.00,5.00,3.00,24.00

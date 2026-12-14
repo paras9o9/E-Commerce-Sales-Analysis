@@ -1,0 +1,6 @@
+event_type,unique_users,total_events,stage_gross_value
+page_view,4268,4268,454499.22
+add_to_cart,1332,1332,141852.17
+checkout_start,951,951,101279.13
+payment_info,768,768,81766.35
+purchase,708,708,76037.93

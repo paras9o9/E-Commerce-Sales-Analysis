@@ -1,0 +1,5 @@
+traffic_source,views,cart,purchase,view_to_cart_pct,overall_conversion_pct,cart_to_purchase_pct
+organic,1750,576,300,32.91,17.14,52.08
+paid_ads,820,304,172,37.07,20.98,56.58
+email,445,280,151,62.92,33.93,53.93
+social,1253,171,84,13.65,6.70,49.12

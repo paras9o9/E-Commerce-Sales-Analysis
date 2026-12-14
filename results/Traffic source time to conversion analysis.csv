@@ -1,0 +1,5 @@
+traffic_source,total_buyers,avg_time_to_purchase,with_5_mins,within_5_to_60,within_1_to_24,ever_24_hours
+organic,300,24.63,0,300,0,0
+paid_ads,172,23.71,0,172,0,0
+email,151,25.11,0,151,0,0
+social,84,24.96,0,84,0,0

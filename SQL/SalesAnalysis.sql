@@ -1,4 +1,4 @@
--- Defining sales funnel and the different their stages.
+-- Defining sales funnel and their different stages.
 WITH   latest_date
 AS     (SELECT max(event_date) AS max_dt
         FROM   dbo.user_events_staging),
@@ -114,7 +114,7 @@ SELECT   traffic_source,
 FROM     source_funnel
 ORDER BY purchase DESC;
 
---- Time to conversation analysis.
+--- Time to conversion analysis.
 DROP TABLE IF EXISTS #user_funnel;
 
 WITH   latest_date

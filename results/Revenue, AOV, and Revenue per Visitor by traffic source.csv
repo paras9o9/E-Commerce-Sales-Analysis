@@ -1,0 +1,5 @@
+traffic_source,stage_1_views,stage_5_buyers,total_orders,total_revenue,avg_order_value,revenue_per_buyer,revenue_per_visitor
+organic,1750,300,300,32709.40,109.03,109.03,109.03
+paid_ads,820,172,172,18397.21,106.96,106.96,106.96
+email,445,151,151,15190.16,100.60,100.60,100.60
+social,1253,84,84,9699.95,115.48,115.48,115.48
