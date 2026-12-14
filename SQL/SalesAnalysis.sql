@@ -270,3 +270,43 @@ FROM     recent_valued_events
 WHERE    event_type IN ('page_view', 'add_to_cart', 'checkout_start', 'payment_info', 'purchase')
 GROUP BY event_type
 ORDER BY CASE event_type WHEN 'page_view' THEN 1 WHEN 'add_to_cart' THEN 2 WHEN 'checkout_start' THEN 3 WHEN 'payment_info' THEN 4 WHEN 'purchase' THEN 5 END;
+
+--- Abondoned Cart & Checkout Revenue
+WITH     latest_date
+AS       (SELECT   max(event_date) AS max_dt
+          FROM     dbo.user_events_staging
+          WHERE    event_type = 'purchase'
+                   AND amount IS NOT NULL
+          GROUP BY product_id),
+         product_prices
+AS       (SELECT   product_id,
+                   avg(amount) AS est_unit_price
+          FROM     dbo.user_events_staging
+          WHERE    event_type = 'purchase'
+                   AND amount IS NOT NULL
+          GROUP BY product_id),
+         abandoned_carts
+AS       (SELECT   f.user_id,
+                   f.traffic_source,
+                   f.max_stage_reached,
+                   sum(COALESCE (u.amount, p.est_unit_price, 0)) AS abandoned_value
+          FROM     #user_funnel AS f
+                   INNER JOIN
+                   dbo.user_events_staging AS u
+                   ON f.user_id = u.user_id
+                   CROSS JOIN latest_date AS d
+                   LEFT OUTER JOIN
+                   product_prices AS p
+                   ON u.product_id = p.product_id
+          WHERE    u.event_date >= dateadd(day, -30, d.max_dt)
+                   AND u.event_type = 'add_to_cart'
+                   AND f.max_stage_reached BETWEEN 2 AND 4
+          GROUP BY f.user_id, f.traffic_source, f.max_stage_reached)
+SELECT   traffic_source,
+         CASE max_stage_reached WHEN 2 THEN 'Abandoned at Cart' WHEN 3 THEN 'Abandoned at Checkout' WHEN 4 THEN 'Abandoned at Payment' END AS drop_off_stage,
+         count(DISTINCT user_id) AS abandoned_users,
+         CAST (sum(abandoned_value) AS DECIMAL (12, 2)) AS potential_revenue_lost,
+         CAST (avg(abandoned_value) AS DECIMAL (10, 2)) AS avg_abandoned_cart_value
+FROM     abandoned_carts
+GROUP BY traffic_source, max_stage_reached
+ORDER BY potential_revenue_lost DESC;
